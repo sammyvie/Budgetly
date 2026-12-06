@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Budgetly Theme Variables
+   Edit any value below to quickly re-theme colors, fonts, spacing, or radii.
+   Brand palette: Black #000000, Dark Maroon #830000, Crimson #BC0202,
+   Over-budget Red #FF0000.
+   ========================================================================== */
+
+:root {
+  /* --- Brand & Main Palette --- */
+  --color-brand-black: #000000;
+  --color-primary: #830000;          /* Dark maroon: buttons, active nav, links, accents */
+  --color-primary-hover: #bc0202;    /* Crimson: hover & pressed states */
+  --color-primary-soft: #f7e9e9;     /* Soft maroon tint for active chips/soft buttons */
+  --color-primary-soft-hover: #f0d7d7;
+  --color-primary-border: rgba(131, 0, 0, 0.24);
+  --color-primary-text: #ffffff;     /* White text on dark maroon */
+
+  /* --- Warm Off-White Page & White Card Surfaces --- */
+  --color-bg: #f8f6f4;               /* Calm warm off-white page background */
+  --color-surface: #ffffff;          /* Crisp white cards and sheets */
+  --color-surface-muted: #f2efec;    /* Soft warm neutral input / icon tile background */
+  --color-surface-hover: #eae5e0;    /* Subtle hover tint */
+
+  /* --- Dark Sidebar --- */
+  --color-sidebar-bg: #111111;       /* Black / very dark neutral sidebar */
+  --color-sidebar-border: #242121;
+  --color-sidebar-text: #d9d4d0;
+  --color-sidebar-text-hover: #ffffff;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.09);
+  --color-sidebar-active-bg: #830000;
+  --color-sidebar-active-text: #ffffff;
+
+  /* --- Text Colors (high contrast; never #FF0000 for small text) --- */
+  --color-heading: #000000;          /* Main headings */
+  --color-text: #1a1818;             /* Primary body text */
+  --color-text-secondary: #5c5655;   /* Secondary labels & dates */
+  --color-text-muted: #7a7372;       /* Helper text & subtle metadata */
+
+  /* --- Borders --- */
+  --color-border: #e9e4e0;
+  --color-border-strong: #d4cdc8;
+
+  /* --- Budget Status Colors --- */
+  --color-status-ok: #2b2929;        /* Normal (<80%): dark charcoal */
+  --color-status-ok-soft: #efecea;
+  --color-status-warn: #9a5f04;      /* 80%-100% text: high-contrast dark amber */
+  --color-status-warn-bar: #d99116;  /* 80%-100% bar: warm amber/yellow */
+  --color-status-warn-soft: #fdf3dc;
+  --color-status-over: #ff0000;      /* Reserved ONLY for over-budget bar & warning icon */
+  --color-status-over-text: #830000; /* Accessible dark maroon for over-budget text/badges */
+  --color-status-over-soft: #ffebeb;
+
+  /* --- Positive / Income & Confirmation --- */
+  --color-positive: #2b664b;
+  --color-positive-soft: #eaf4ef;
+
+  /* --- 8 Distinguishable Chart & Category Colors --- */
+  --color-chart-1: #830000;          /* Maroon */
+  --color-chart-2: #2e2c2c;          /* Charcoal */
+  --color-chart-3: #8c8580;          /* Warm gray */
+  --color-chart-4: #c9b497;          /* Sand */
+  --color-chart-5: #b97375;          /* Dusty rose */
+  --color-chart-6: #6d4c6b;          /* Plum */
+  --color-chart-7: #4d7c7c;          /* Muted teal */
+  --color-chart-8: #b89342;          /* Muted gold */
+
+  /* --- Typography --- */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-hero: 2.35rem;
+
+  /* --- Spacing Scale --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* --- Radii --- */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* --- Shadows --- */
+  --shadow-sm: 0 1px 2px rgba(24, 18, 18, 0.04), 0 4px 12px rgba(24, 18, 18, 0.05);
+  --shadow-md: 0 4px 16px rgba(24, 18, 18, 0.08);
+  --shadow-modal: 0 18px 44px rgba(17, 14, 14, 0.22);
+  --shadow-cta: 0 6px 18px rgba(131, 0, 0, 0.24);
+  --shadow-backdrop: rgba(17, 14, 14, 0.42);
+
+  /* --- Layout & Accessibility --- */
+  --tap-min: 44px;
+  --sidebar-width: 240px;
+  --mobile-topbar-height: 58px;
+  --bottom-nav-height: 74px;
+  --content-max-width: 680px;
+  --content-wide-max-width: 1080px;
+
+  /* --- Transitions --- */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}

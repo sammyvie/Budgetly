@@ -1,0 +1,156 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--shadow-backdrop);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  z-index: 60;
+  animation: fadeIn var(--transition-fast);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92vh;
+  max-height: 92dvh;
+  background-color: var(--color-surface);
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  animation: modalSheetUp var(--transition-base);
+}
+
+@keyframes modalSheetUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-border-strong);
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-heading);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.modal-close-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.modal-close-btn:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.modal-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Sticky footer inside the sheet so Save/Delete is always reachable without scrolling */
+.modal-actions,
+.modal-edit-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background-color: var(--color-surface);
+  margin: var(--space-2) calc(var(--space-5) * -1) 0;
+  padding: var(--space-3) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: var(--space-4);
+  }
+
+  .modal-card {
+    max-width: 480px;
+    max-height: min(88vh, 760px);
+    max-height: min(88dvh, 760px);
+    border-radius: var(--radius-xl);
+    border-bottom: 1px solid var(--color-border);
+    padding-left: 0;
+    padding-right: 0;
+    animation: fadeIn var(--transition-fast);
+  }
+
+  .modal-sheet-handle {
+    display: none;
+  }
+
+  .modal-header {
+    padding: var(--space-5) var(--space-6) var(--space-4);
+  }
+
+  .modal-scroll {
+    padding: var(--space-4) var(--space-6) 0;
+  }
+
+  .modal-actions,
+  .modal-edit-actions {
+    margin: var(--space-2) calc(var(--space-6) * -1) 0;
+    padding: var(--space-3) var(--space-6) var(--space-5);
+  }
+}

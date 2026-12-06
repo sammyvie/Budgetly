@@ -1,0 +1,153 @@
+.income-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.income-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 520px) {
+  .income-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.income-field-hint {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.income-result-box {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.income-result-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.income-result-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.income-result-value {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-primary);
+}
+
+.income-result-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+/* This Month Card */
+.income-month-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.income-month-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.income-month-total {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-positive);
+  letter-spacing: -0.02em;
+}
+
+.income-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.income-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.income-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.income-row-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.income-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.income-row-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.income-row-sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.income-row-amount-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.income-row-amount {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-positive);
+}
+
+.income-row-orig {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}

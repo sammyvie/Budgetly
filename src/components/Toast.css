@@ -1,0 +1,64 @@
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-4));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  background-color: var(--color-text);
+  color: #ffffff;
+  padding: 12px var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-md);
+  z-index: 70;
+  animation: toastSlideUp var(--transition-base);
+}
+
+.toast-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.toast-icon-warn {
+  background-color: var(--color-status-warn-bar);
+  color: #ffffff;
+}
+
+.toast-icon-over {
+  background-color: var(--color-status-over);
+  color: #ffffff;
+}
+
+.toast-icon-error {
+  background-color: var(--color-primary-hover);
+  color: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .toast {
+    bottom: var(--space-8);
+    left: calc(var(--sidebar-width) + (100% - var(--sidebar-width)) / 2);
+  }
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
