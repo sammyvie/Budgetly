@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
+.netlify/
 
 # Environment & secrets (keep .env.example files tracked)
 .env
