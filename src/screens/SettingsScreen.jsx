@@ -47,8 +47,11 @@ export default function SettingsScreen({
     }
     setNameError('');
     setSavingName(true);
-    await onUpdateName(trimmedName);
+    const ok = await onUpdateName(trimmedName);
     setSavingName(false);
+    if (ok === false) {
+      setNameInput(userName || '');
+    }
   };
   // My Categories edit/delete modal states
   const [renameTarget, setRenameTarget] = useState(null);
@@ -159,6 +162,10 @@ export default function SettingsScreen({
       await onDeleteAccount(deletePassword);
       setShowDeleteAccountModal(false);
     } catch (err) {
+      if (err?.isAuthExpired || err?.isAborted) {
+        setShowDeleteAccountModal(false);
+        return;
+      }
       setDeleteAccountError(
         err?.message || 'Could not delete your account. Please try again.'
       );

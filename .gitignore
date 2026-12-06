@@ -28,3 +28,5 @@ mcp_config.json
 .agents/mcp_config.json
 .agent/mcp_config.json
 *.local
+*.local.txt
+render-env-values.local.txt

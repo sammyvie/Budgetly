@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './LoginScreen.css';
 
-export default function LoginScreen({ onLogin, onRegister }) {
+export default function LoginScreen({ onLogin, onRegister, notice = '' }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -65,6 +65,12 @@ export default function LoginScreen({ onLogin, onRegister }) {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          {notice && !isRegister && (
+            <p className="login-notice" role="status">
+              {notice}
+            </p>
+          )}
+
           {isRegister && (
             <div className="field-group">
               <label htmlFor="auth-name" className="field-label">

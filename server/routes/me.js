@@ -160,7 +160,9 @@ router.delete('/', async (req, res) => {
       user.passwordHash
     );
     if (!passwordMatches) {
-      return res.status(401).json({ error: 'Password is incorrect.' });
+      return res
+        .status(401)
+        .json({ error: 'Password is incorrect.', code: 'wrong_password' });
     }
 
     await Promise.all([

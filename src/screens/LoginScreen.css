@@ -54,6 +54,17 @@
   text-align: center;
 }
 
+.login-notice {
+  margin: 0;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-status-warn-soft);
+  color: var(--color-status-warn);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
 .login-submit-btn {
   width: 100%;
   min-height: 52px;

@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, clearToken, getToken, setToken } from './api/client';
+import {
+  abortPendingRequests,
+  api,
+  clearToken,
+  getToken,
+  setToken,
+  setUnauthorizedHandler,
+} from './api/client';
 import { convertAmount, setLiveEurRates } from './data/currencies';
 import Navigation from './components/Navigation';
 import Toast from './components/Toast';
@@ -172,7 +179,14 @@ export default function App() {
   const [ratesStale, setRatesStale] = useState(false);
 
   const [toast, setToast] = useState({ message: '', tone: 'default' });
+  const [loginNotice, setLoginNotice] = useState('');
   const toastTimerRef = useRef(null);
+  const activeScreenRef = useRef(activeScreen);
+  const returnScreenRef = useRef(null);
+
+  useEffect(() => {
+    activeScreenRef.current = activeScreen;
+  }, [activeScreen]);
 
   const showToast = useCallback((message, tone = 'default') => {
     setToast({ message, tone });
@@ -183,6 +197,30 @@ export default function App() {
     toastTimerRef.current = setTimeout(() => {
       setToast({ message: '', tone: 'default' });
     }, duration);
+  }, []);
+
+  const handleApiError = useCallback(
+    (err, fallbackMessage) => {
+      if (err?.isAuthExpired || err?.isAborted) return;
+      showToast(err?.message || fallbackMessage, 'error');
+    },
+    [showToast]
+  );
+
+  const clearUserState = useCallback(() => {
+    setUser(null);
+    setServerCategories([]);
+    setTransactions([]);
+    setReminders([]);
+    setGoals([]);
+    setLastUsedCategories({ expense: '', income: '' });
+    setMonthlyBudget({ amount: 0, currency: 'PHP' });
+    setThisMonthBudget(null);
+    setNotifications({
+      weeklyDigest: true,
+      billReminders: true,
+      budgetAlerts: true,
+    });
   }, []);
 
   const navigateTo = useCallback((screenId) => {
@@ -306,6 +344,19 @@ export default function App() {
     });
   }, []);
 
+  // Register global 401 session-expired handler (runs once per expiration)
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      returnScreenRef.current = activeScreenRef.current || 'home';
+      clearUserState();
+      setLoginNotice('Please log in again.');
+      showToast('Please log in again.', 'warn');
+    });
+    return () => {
+      setUnauthorizedHandler(null);
+    };
+  }, [clearUserState, showToast]);
+
   // Restore session if token exists in localStorage
   useEffect(() => {
     let cancelled = false;
@@ -322,9 +373,11 @@ export default function App() {
           setUser(meRes.user);
           await loadUserWorkspace(meRes.user);
         }
-      } catch {
-        clearToken();
-        if (!cancelled) setUser(null);
+      } catch (err) {
+        if (!err?.isAuthExpired) {
+          clearToken();
+          if (!cancelled) clearUserState();
+        }
       } finally {
         if (!cancelled) setAuthChecking(false);
       }
@@ -334,7 +387,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [loadUserWorkspace]);
+  }, [loadUserWorkspace, clearUserState]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -407,14 +460,19 @@ export default function App() {
   const handleLogin = async ({ email, password }) => {
     const res = await api.auth.login({ email, password });
     setToken(res.token);
+    setLoginNotice('');
     setUser(res.user);
     await loadUserWorkspace(res.user);
-    navigateTo('home');
+    const targetScreen = returnScreenRef.current || 'home';
+    returnScreenRef.current = null;
+    navigateTo(targetScreen);
   };
 
   const handleRegister = async ({ name, email, password }) => {
     const res = await api.auth.register({ name, email, password });
     setToken(res.token);
+    setLoginNotice('');
+    returnScreenRef.current = null;
     setUser(res.user);
     await loadUserWorkspace(res.user);
     navigateTo('home');
@@ -422,16 +480,13 @@ export default function App() {
   };
 
   const handleLogout = useCallback(() => {
+    abortPendingRequests();
     clearToken();
-    setUser(null);
-    setServerCategories([]);
-    setTransactions([]);
-    setReminders([]);
-    setGoals([]);
-    setMonthlyBudget({ amount: 0, currency: 'PHP' });
-    setThisMonthBudget(null);
+    returnScreenRef.current = null;
+    setLoginNotice('');
+    clearUserState();
     navigateTo('home');
-  }, [navigateTo]);
+  }, [clearUserState, navigateTo]);
 
   const handleDeleteAccount = async (password) => {
     await api.me.deleteAccount(password);
@@ -447,7 +502,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not update your name. Please try again.', 'error');
+      handleApiError(err, 'Could not update your name. Please try again.');
       return false;
     }
   };
@@ -490,7 +545,7 @@ export default function App() {
       }
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not save entry. Please try again.', 'error');
+      handleApiError(err, 'Could not save entry. Please try again.');
       return false;
     }
   };
@@ -528,7 +583,7 @@ export default function App() {
       }
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not save changes. Please try again.', 'error');
+      handleApiError(err, 'Could not save changes. Please try again.');
       return false;
     }
   };
@@ -540,7 +595,7 @@ export default function App() {
       showToast('Deleted');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not delete entry. Please try again.', 'error');
+      handleApiError(err, 'Could not delete entry. Please try again.');
       return false;
     }
   };
@@ -558,7 +613,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not add category. Please try again.', 'error');
+      handleApiError(err, 'Could not add category. Please try again.');
       return false;
     }
   };
@@ -594,7 +649,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not update category. Please try again.', 'error');
+      handleApiError(err, 'Could not update category. Please try again.');
       return false;
     }
   };
@@ -621,7 +676,7 @@ export default function App() {
       showToast('Deleted');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not delete category. Please try again.', 'error');
+      handleApiError(err, 'Could not delete category. Please try again.');
       return false;
     }
   };
@@ -641,7 +696,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not add reminder. Please try again.', 'error');
+      handleApiError(err, 'Could not add reminder. Please try again.');
       return false;
     }
   };
@@ -661,7 +716,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not update reminder. Please try again.', 'error');
+      handleApiError(err, 'Could not update reminder. Please try again.');
       return false;
     }
   };
@@ -673,7 +728,7 @@ export default function App() {
       showToast('Deleted');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not delete reminder. Please try again.', 'error');
+      handleApiError(err, 'Could not delete reminder. Please try again.');
       return false;
     }
   };
@@ -709,7 +764,7 @@ export default function App() {
       }
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not mark reminder paid. Please try again.', 'error');
+      handleApiError(err, 'Could not mark reminder paid. Please try again.');
       return false;
     }
   };
@@ -742,7 +797,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not create goal. Please try again.', 'error');
+      handleApiError(err, 'Could not create goal. Please try again.');
       return false;
     }
   };
@@ -767,7 +822,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not update goal. Please try again.', 'error');
+      handleApiError(err, 'Could not update goal. Please try again.');
       return false;
     }
   };
@@ -779,7 +834,7 @@ export default function App() {
       showToast('Deleted');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not delete goal. Please try again.', 'error');
+      handleApiError(err, 'Could not delete goal. Please try again.');
       return false;
     }
   };
@@ -806,7 +861,7 @@ export default function App() {
       }
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not save contribution. Please try again.', 'error');
+      handleApiError(err, 'Could not save contribution. Please try again.');
       return false;
     }
   };
@@ -819,7 +874,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not update contribution. Please try again.', 'error');
+      handleApiError(err, 'Could not update contribution. Please try again.');
       return false;
     }
   };
@@ -832,7 +887,7 @@ export default function App() {
       showToast('Deleted');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not remove contribution. Please try again.', 'error');
+      handleApiError(err, 'Could not remove contribution. Please try again.');
       return false;
     }
   };
@@ -854,7 +909,7 @@ export default function App() {
       showToast('Saved');
       return true;
     } catch (err) {
-      showToast(err.message || 'Could not update balance. Please try again.', 'error');
+      handleApiError(err, 'Could not update balance. Please try again.');
       return false;
     }
   };
@@ -875,7 +930,7 @@ export default function App() {
       );
       showToast('Saved');
     } catch (err) {
-      showToast(err.message || 'Could not update pinned goal. Please try again.', 'error');
+      handleApiError(err, 'Could not update pinned goal. Please try again.');
     }
   };
 
@@ -917,7 +972,7 @@ export default function App() {
 
       showToast('Saved');
     } catch (err) {
-      showToast(err.message || 'Could not save budget. Please try again.', 'error');
+      handleApiError(err, 'Could not save budget. Please try again.');
     }
   };
 
@@ -932,17 +987,17 @@ export default function App() {
       showToast('Saved');
     } catch (err) {
       setNotifications((prev) => ({ ...prev, [key]: !nextValue }));
-      showToast(err.message || 'Could not update notifications. Please try again.', 'error');
+      handleApiError(err, 'Could not update notifications. Please try again.');
     }
   };
 
   // Real Excel export (GET /api/export)
   const handleDownloadExcel = async () => {
     try {
-      showToast('Download started');
       await api.downloadExcelExport();
+      showToast('Download started');
     } catch (err) {
-      showToast(err.message || 'Could not export Excel file. Please try again.', 'error');
+      handleApiError(err, 'Could not export Excel file. Please try again.');
     }
   };
 
@@ -961,7 +1016,11 @@ export default function App() {
   if (!user) {
     return (
       <>
-        <LoginScreen onLogin={handleLogin} onRegister={handleRegister} />
+        <LoginScreen
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          notice={loginNotice}
+        />
         <Toast message={toast.message} tone={toast.tone} />
       </>
     );
