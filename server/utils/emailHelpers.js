@@ -23,6 +23,8 @@ const FALLBACK_EUR_RATES = {
   AUD: 60 / 37,
 };
 
+const ACCENT_MAROON = '#6B1A2A';
+
 function pad2(n) {
   return String(n).padStart(2, '0');
 }
@@ -166,6 +168,27 @@ export function getTomorrowBoundsUtc(year, month, day, timeZone) {
 }
 
 /**
+ * Returns the "YYYY-MM-DD" calendar key for a Date in `timeZone`.
+ */
+export function getDateKeyInZone(date, timeZone) {
+  const parts = getZonedDateParts(new Date(date), timeZone);
+  return `${parts.year}-${pad2(parts.month)}-${pad2(parts.day)}`;
+}
+
+/**
+ * Formats a Date as a calm, human-friendly calendar date (e.g. "December 9, 2026")
+ * in `timeZone`.
+ */
+export function formatReadableDate(date, timeZone) {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(date));
+}
+
+/**
  * Normalizes the rates map from the newest ExchangeRate document (against EUR).
  */
 export function extractEurRates(exchangeRateDoc) {
@@ -196,7 +219,7 @@ export function convertUsingEurRates(amount, fromCode, toCode, eurRates) {
 }
 
 /**
- * Formats an amount in the user's budget currency for friendly email display.
+ * Formats an amount in the user's chosen currency for friendly email display.
  */
 export function formatEmailMoney(amount, currencyCode) {
   const symbol = CURRENCY_SYMBOLS[currencyCode] || `${currencyCode} `;
@@ -223,4 +246,78 @@ export function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/**
+ * Builds a clean, calm HTML email with inline styles and Budgetly's dark maroon (#6B1A2A) accent.
+ */
+export function buildBudgetlyEmailHtml({
+  heading,
+  greeting,
+  intro,
+  rows = [],
+  listTitle = '',
+  listItems = [],
+  emptyListText = '',
+  closing = 'You can adjust these notifications anytime in Budgetly Settings.',
+}) {
+  const rowsHtml = rows
+    .map((row, idx) => {
+      const borderTop = idx === 0 ? '' : 'border-top:1px solid #EFE5E8;';
+      const valueColor = row.highlight ? ACCENT_MAROON : '#261C1E';
+      return (
+        `<tr>` +
+        `<td style="padding:10px 0;${borderTop}font-size:14px;color:#6E5C60;">${escapeHtml(row.label)}</td>` +
+        `<td style="padding:10px 0;${borderTop}font-size:14px;font-weight:700;color:${valueColor};text-align:right;">${escapeHtml(row.value)}</td>` +
+        `</tr>`
+      );
+    })
+    .join('');
+
+  let listSectionHtml = '';
+  if (listTitle) {
+    const bodyHtml =
+      listItems.length > 0
+        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">` +
+          listItems
+            .map((item, idx) => {
+              const borderTop = idx === 0 ? '' : 'border-top:1px solid #EFE5E8;';
+              return (
+                `<tr>` +
+                `<td style="padding:8px 0;${borderTop}font-size:14px;color:#261C1E;">${escapeHtml(item.label)}</td>` +
+                `<td style="padding:8px 0;${borderTop}font-size:14px;font-weight:600;color:#261C1E;text-align:right;">${escapeHtml(item.value)}</td>` +
+                `</tr>`
+              );
+            })
+            .join('') +
+          `</table>`
+        : `<p style="margin:6px 0 0 0;font-size:14px;color:#6E5C60;">${escapeHtml(emptyListText)}</p>`;
+
+    listSectionHtml =
+      `<div style="margin-top:18px;">` +
+      `<div style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:${ACCENT_MAROON};margin-bottom:6px;">${escapeHtml(listTitle)}</div>` +
+      bodyHtml +
+      `</div>`;
+  }
+
+  return (
+    `<div style="margin:0;padding:24px 12px;background-color:#FAF7F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#261C1E;">` +
+    `<div style="max-width:520px;margin:0 auto;background-color:#FFFFFF;border:1px solid #EADFE2;border-radius:12px;overflow:hidden;">` +
+    `<div style="height:4px;background-color:${ACCENT_MAROON};"></div>` +
+    `<div style="padding:22px 24px 24px 24px;">` +
+    `<div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${ACCENT_MAROON};">Budgetly</div>` +
+    `<h1 style="margin:8px 0 12px 0;font-size:20px;line-height:1.3;font-weight:700;color:#261C1E;">${escapeHtml(heading)}</h1>` +
+    `<p style="margin:0 0 8px 0;font-size:14px;line-height:1.6;color:#261C1E;">${escapeHtml(greeting)}</p>` +
+    `<p style="margin:0 0 18px 0;font-size:14px;line-height:1.6;color:#4A3B3F;">${escapeHtml(intro)}</p>` +
+    (rowsHtml
+      ? `<div style="background-color:#FCF9FA;border:1px solid #EFE5E8;border-radius:8px;padding:4px 16px;">` +
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rowsHtml}</table>` +
+        `</div>`
+      : '') +
+    listSectionHtml +
+    `<p style="margin:20px 0 0 0;font-size:12px;line-height:1.5;color:#7A686C;">${escapeHtml(closing)}</p>` +
+    `</div>` +
+    `</div>` +
+    `</div>`
+  );
 }

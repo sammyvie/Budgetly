@@ -46,7 +46,8 @@ Simple Node.js + Express + Mongoose backend for the Budgetly budget tracker.
 | `JWT_SECRET` | Long random secret string for signing login tokens |
 | `INTERNAL_API_KEY` | Different long random secret string for Make.com (`x-api-key`) |
 | `CLIENT_URL` | Your frontend URL (e.g. `https://your-budgetly-app.netlify.app`) |
-| `DEFAULT_TIMEZONE` | `Asia/Manila` |
+| `TIMEZONE` | IANA timezone for "Sunday" and "tomorrow" (optional; falls back to `DEFAULT_TIMEZONE`, then `Asia/Manila`) |
+| `DEFAULT_TIMEZONE` | Fallback timezone if `TIMEZONE` is not set (defaults to `Asia/Manila`) |
 | `RATES_MAX_AGE_HOURS` | `12` |
 
 5. In MongoDB Atlas **Network Access**, make sure Render can reach your cluster (either allow Render's outbound IPs or `0.0.0.0/0` with strong database credentials).
@@ -56,9 +57,12 @@ Simple Node.js + Express + Mongoose backend for the Budgetly budget tracker.
 
 ## Testing Make.com Daily Emails Safely
 
-Use `dryRun=true` so nothing is saved to `email_logs` while testing:
+Use `dryRun=true` so nothing is saved to `email_logs` while testing, or `force=weekly|bill|budget&email=...` to preview a specific email right away:
 
 ```bash
 curl -H "x-api-key: YOUR_INTERNAL_API_KEY" \
-  "http://localhost:5000/internal/daily-emails?dryRun=true&force=weekly"
+  "http://localhost:5000/internal/daily-emails?dryRun=true"
+
+curl -H "x-api-key: YOUR_INTERNAL_API_KEY" \
+  "http://localhost:5000/internal/daily-emails?dryRun=true&force=weekly&email=user@example.com"
 ```
